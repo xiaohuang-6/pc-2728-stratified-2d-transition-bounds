@@ -1,0 +1,105 @@
+{
+  "problem": "PC-002728",
+  "problem_number": 2728,
+  "title": "Rigorous viscous two-dimensionalization bounds, strong-stratification reduction, certified Kolmogorov spectral enclosures, and complete audit of a 512-run thin-layer dataset (partial result)",
+  "claim_type": "partial_result",
+  "which_open_part": "Establishes (1) Theorem 1: exact distance-to-planar deviation-energy identity for E_perp = 1/2(||u_h_tilde||^2 + ||w||^2 + ||theta||^2) (including mean vertical/buoyancy modes w_bar, theta_bar and k_h=0 horizontal shear m(z)) on both the smooth triply periodic Boussinesq PDE and componentwise 2/3-dealiased Galerkin truncations, uniformly in N >= 0 and Pr > 0, explicit periodic 1D Sobolev (1/12) and 2D vector Ladyzhenskaya (C1 <= 0.750410, CL^2 <= 1.500819, CL <= 1.225080) inequalities, explicit global nonlinear bound under uniform enstrophy bound M (flagging the slow w_bar/theta_bar burst subtlety), and unconditional time-averaged linearized bound (a.s. for white-in-time forcing via martingale SLLN + Kronecker's lemma) H_lin^(1) >= 0.0004130 (h >= 0.00006573) at PC-2728 parameters; (2) Theorem 2: sharp traceless-strain Wiener bound sigma_U <= (1/2) sum |k||U_hat| (Kolmogorov sharpness = 1.000000000000), exact finite-cutoff sums S_2(23) in [23.113085, 23.113086] and S_2(31) in [24.953634, 24.953635], and H_lin^(2)(23) >= 0.021420 (h >= 0.0034091), H_lin^(2)(31) >= 0.021013 (h >= 0.0033444); (3) Theorem 3: Craya-Herring linearized decomposition, uniform positive frequency gap omega_min/N >= 0.07974522 (kz=12.5) and >= 0.04495450 (kz=200/9), infinite-dimensional 6-line slaved-buoyancy O(N^-1) convergence to the 2D tangent operator L_2D - nu kz^2 I, and exact finite-mode O(N^-2) affine Pr^-1 expansion c_2(Pr) = a_0 + b_0/Pr (Cart-vs-CH max diff 5.77e-15, max rel err at N=1000 <= 1.30e-04, Pr_* = 20.3486 at kz=200/9); (4) Theorem 4: 50-digit flint.arb infinite-dimensional weighted-Lyapunov and orthogonal-Schur operator-Rouche spectral certificates for Kolmogorov flow U = (0.5 sin(6y), 0) at nu = 0.002 across all (kx, ky0, l): strict stratification destabilization at kz = 12.5 (N=0 stable across 144/144 blocks + energy tail; N=8, 15, 50, inf strictly unstable), certified H_2D brackets at Pr=1 (N=0: [1.15287, 1.17443], N=8: [0.36851, 0.37069], N=15: [0.33963, 0.34148], N=inf: [0.32639, 0.32811]), certified Pr^-1 sign flip at (3,0), kz = 200/9 (gamma(50,1) in [-0.258636, -0.258633] < gamma(inf) in [-0.250768, -0.250765] < gamma(50,50) in [-0.250534, -0.250531] < gamma(50,100) in [-0.250451, -0.250448]), plus complete audit of solve.cpp and all 512 harvested runs (4 shards, 21,721,968 raw bytes, 14,336 samples, 512/512 strictly supercritical, Re_b = 125/64 and 5/9, stale eta metadata bug, max div_max = 5.34e-15, max |budget_error| = 1.873e-03, grid shifts up to +11.44%). Does NOT determine the exact H_2D(Fr, Re) curve of the stochastically forced turbulent Boussinesq flow, whether nonlinear onset coincides with the linear threshold, or the near-onset scaling exponent.",
+  "main_results": {
+    "raw_solver_sha256": "098afe8ab631060429218c6ac3f72334049adcb5c4e5c5eba13a129b857e1698",
+    "n_shards": 4,
+    "raw_results_total_bytes": 21721968,
+    "n_runs_total": 512,
+    "n_samples_total": 14336,
+    "theorem1_bounds": {
+      "C1_ub": 0.75041,
+      "CL2_ub": 1.500819,
+      "CL_ub": 1.22508,
+      "H_lin1_lb": 0.000413,
+      "h_lin1_lb": 6.573e-05,
+      "forcing_band_modes": 40,
+      "kplus_sq": 41,
+      "Re_b_N8": "125/64",
+      "Re_b_N15": "5/9"
+    },
+    "theorem2_wiener_bounds": {
+      "S2_Kh23_interval": [23.113085, 23.113086],
+      "sigma_ub_Kh23": 172.0862,
+      "H_lin2_Kh23_lb": 0.02142,
+      "h_lin2_Kh23_lb": 0.0034091,
+      "S2_Kh31_interval": [24.953634, 24.953635],
+      "sigma_ub_Kh31": 178.8068,
+      "H_lin2_Kh31_lb": 0.021013,
+      "h_lin2_Kh31_lb": 0.0033444,
+      "kolmogorov_sharpness_ratio": 1.0
+    },
+    "theorem3_strong_stratification": {
+      "cart_vs_ch_max_diff": 5.77e-15,
+      "omega_min_over_N_kz12p5_lb": 0.07974522,
+      "omega_min_over_N_kz200_9_lb": 0.0449545,
+      "kz12p5_a0": -3.75956,
+      "kz12p5_b0": -2.50768,
+      "kz12p5_max_rel_err_N1000": 2.33e-05,
+      "kzc_inf_a0": -2.81262,
+      "kzc_inf_b0": -11.96579,
+      "kzc_inf_max_rel_err_N1000": 8.07e-05,
+      "kz200_9_a0": 1.02372,
+      "kz200_9_b0": -20.83129,
+      "kz200_9_Pr_star": 20.3486,
+      "kz200_9_max_rel_err_N1000": 0.00013
+    },
+    "theorem4_kolmogorov_certificates_and_audit": {
+      "destab_kz12p5_N0_lyap_blocks": 144,
+      "destab_kz12p5_N8_gamma": [0.333298, 0.333301],
+      "destab_kz12p5_N15_gamma": [0.397164, 0.397167],
+      "destab_kz12p5_N50_gamma": [0.421885, 0.421888],
+      "destab_kz12p5_Ninf_gamma": [0.424386, 0.424389],
+      "H2D_bracket_N0": [1.15287, 1.17443],
+      "H2D_bracket_N8": [0.36851, 0.37069],
+      "H2D_bracket_N15": [0.33963, 0.34148],
+      "H2D_bracket_Ninf": [0.32639, 0.32811],
+      "pr_flip_N50_Pr1_gamma": [-0.258636, -0.258633],
+      "pr_flip_Ninf_gamma": [-0.250768, -0.250765],
+      "pr_flip_N50_Pr50_gamma": [-0.250534, -0.250531],
+      "pr_flip_N50_Pr100_gamma": [-0.250451, -0.250448],
+      "audit_failed_runs": 0,
+      "audit_reached_target": "512/512",
+      "audit_supercritical_runs": "512/512",
+      "audit_max_div": 5.34e-15,
+      "audit_max_budget_err_abs": 0.001873,
+      "audit_max_budget_err_rel": 0.0003819,
+      "audit_stale_eta_metadata_bug": true,
+      "audit_grid_shift_72_vs_96_range_pct": [-0.26, 11.44]
+    }
+  },
+  "data_artifacts": {
+    "trajectories_all512.json.gz": {
+      "bytes": 1039644,
+      "sha256": "4ad9abf099eabffac5207ffd7d99b76e63fbb4579a2167be7f6a29a2407987cf"
+    },
+    "spectra_and_manifest.json.gz": {
+      "bytes": 481922,
+      "sha256": "bdac53fd8054a5c4c8f5532621ba7e79b36c74a8b097e3c812a5ed8c238f17e8"
+    }
+  },
+  "verification": {
+    "command": "sh verify.sh",
+    "tamper_tests_rejected": "8/8",
+    "deterministic_output": true
+  },
+  "sources": [
+    "https://arxiv.org/abs/2411.08633",
+    "https://arxiv.org/abs/2408.02844",
+    "https://arxiv.org/abs/1405.7824",
+    "https://arxiv.org/abs/1505.05662",
+    "https://arxiv.org/abs/1510.06592",
+    "https://arxiv.org/abs/1701.05162",
+    "https://arxiv.org/abs/2102.03618",
+    "https://doi.org/10.1007/s41614-023-00134-3",
+    "https://doi.org/10.1063/5.0232179",
+    "https://doi.org/10.1063/1.4915074",
+    "https://doi.org/10.1017/jfm.2015.232",
+    "https://doi.org/10.1017/jfm.2015.569",
+    "https://doi.org/10.1017/jfm.2017.293",
+    "https://doi.org/10.1103/physrevfluids.6.024605"
+  ]
+}

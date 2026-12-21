@@ -1,0 +1,46 @@
+PC-002728 verification suite (flint arb dps=50)
+[PASS] Artifacts: 2 deterministic gzip shards verified; raw results total = 21721968 bytes
+[PASS] Dataset audit: 512 runs, 14336 samples, 0 failed, 512/512 reached T=19
+       max div_max = 5.34e-15, max |budget_error| = 1.873e-03 (rel 3.819e-04)
+       group summaries (n=96 fine grid; exact even-sample medians):
+         ci=0 N= 8 h=0.045 Re_b=1.9531 Ew_med=0.02323 gam=0.8192+-0.0457 d72=+7.02% Pi_low=-0.1225 T_kz0=-0.0773 still_up=24/32
+         ci=1 N= 8 h=0.080 Re_b=1.9531 Ew_med=0.11896 gam=1.1469+-0.0349 d72=+10.75% Pi_low=+0.0082 T_kz0=-0.2145 still_up=14/32
+         ci=2 N= 8 h=0.120 Re_b=1.9531 Ew_med=0.17813 gam=1.1204+-0.0273 d72=+7.37% Pi_low=+0.0054 T_kz0=-0.2187 still_up=16/32
+         ci=3 N= 8 h=0.200 Re_b=1.9531 Ew_med=0.25193 gam=0.9617+-0.0142 d72=+7.12% Pi_low=+0.0097 T_kz0=-0.2295 still_up=8/32
+         ci=4 N=15 h=0.045 Re_b=0.5556 Ew_med=0.01935 gam=0.6489+-0.0354 d72=-0.26% Pi_low=-0.1446 T_kz0=-0.0519 still_up=24/32
+         ci=5 N=15 h=0.080 Re_b=0.5556 Ew_med=0.14449 gam=1.0926+-0.0359 d72=+4.65% Pi_low=+0.0030 T_kz0=-0.2183 still_up=13/32
+         ci=6 N=15 h=0.120 Re_b=0.5556 Ew_med=0.21824 gam=1.0393+-0.0286 d72=+8.56% Pi_low=+0.0045 T_kz0=-0.2245 still_up=13/32
+         ci=7 N=15 h=0.200 Re_b=0.5556 Ew_med=0.29607 gam=0.9494+-0.0173 d72=+11.44% Pi_low=+0.0141 T_kz0=-0.2425 still_up=3/32
+[PASS] Theorem 1: C1 <= 0.750410, CL^2 <= 1.500819, CL <= 1.225080, H_lin^(1) >= 0.0004130 (h >= 0.00006573), Re_b=125/64, 5/9
+       band=40 modes (k_+^2=41), test_ratios: 1D=0.03898 <= 1/12, 2D_vec=0.09050
+[PASS] Theorem 2 (Kh=23): S2 in [23.113085, 23.113086], sigma_ub <= 172.0862, H_lin^(2) >= 0.021420 (h >= 0.0034091)
+[PASS] Theorem 2 (Kh=31): S2 in [24.953634, 24.953635], sigma_ub <= 178.8068, H_lin^(2) >= 0.021013 (h >= 0.0033444)
+       strain sharpness: Kolmogorov=1.000000000000, random_max=0.81060 <= 1
+[PASS] Theorem 3: Cart-vs-CH max eig diff = 5.77e-15, omega_min/N >= 0.07974522 (kz=12.5), >= 0.04495450 (kz=200/9)
+       kz=12.5: g0=+0.42438777, a0=-3.75956, b0=-2.50768, Pr_*=-0.6670, max_rel_err(N=1000)=2.33e-05
+       kz=19.194892: g0=+0.00000001, a0=-2.81262, b0=-11.96579, Pr_*=-4.2543, max_rel_err(N=1000)=8.07e-05
+       kz=200/9: g0=-0.25076655, a0=+1.02372, b0=-20.83129, Pr_*=+20.3486, max_rel_err(N=1000)=1.30e-04
+[PASS] Theorem 4 destabilization at kz=12.5: N=0 stable (144 blocks, kx<=24, energy beyond)
+       N=8   kz=12.5 (3,0): gamma in [0.333298, 0.333301], rouche <= 0.001746
+       N=15  kz=12.5 (3,0): gamma in [0.397164, 0.397167], rouche <= 0.001223
+       N=50  kz=12.5 (3,0): gamma in [0.421885, 0.421888], rouche <= 0.001036
+       N=inf kz=12.5 (3,0): gamma in [0.424386, 0.424389], rouche <= 0.000765
+[PASS] Theorem 4 certified H_2D brackets (all kx in Z, ky0=0..5, all l >= 1 at khi):
+       N=0  : klo=107/20 [0.012556,0.012577] | khi=109/20 (l=1:156,l=2:150,l=3:126,l=4:96,l=5:12) -> H_2D in [1.15287, 1.17443]
+       N=8  : klo=339/20 [0.002900,0.002921] | khi=341/20 (l=1:126) -> H_2D in [0.36851, 0.37069]
+       N=15 : klo=92/5 [0.002280,0.002301] | khi=37/2 (l=1:120) -> H_2D in [0.33963, 0.34148]
+       N=inf: klo=383/20 [0.003432,0.003453] | khi=77/4 (l=1:114) -> H_2D in [0.32639, 0.32811]
+[PASS] Theorem 4 certified Pr^-1 sign flip at (3,0), kz=200/9:
+       N=50_Pr=1  : gamma in [-0.258636, -0.258633], rouche <= 0.001138
+       N=inf      : gamma in [-0.250768, -0.250765], rouche <= 0.000787
+       N=50_Pr=50 : gamma in [-0.250534, -0.250531], rouche <= 0.001480
+       N=50_Pr=100: gamma in [-0.250451, -0.250448], rouche <= 0.003767
+[PASS] Tamper T1_stable_at_unstable_kz5p35: REJECTED
+[PASS] Tamper T2_rouche_wrong_center: REJECTED
+[PASS] Tamper T3_lyapunov_non_spd_P1: REJECTED
+[PASS] Tamper T4_theorem1_CL2_too_small: REJECTED
+[PASS] Tamper T5_theorem2_S2_too_large: REJECTED
+[PASS] Tamper T6_theorem3_b0_tampered: REJECTED
+[PASS] Tamper T7_trajectories_fake_decay: REJECTED
+[PASS] Tamper T8_manifest_byte_sum_off_by_1: REJECTED
+ALL CHECKS PASSED (8/8 tamper tests rejected)
