@@ -83,7 +83,7 @@
   },
   "verification": {
     "command": "sh verify.sh",
-    "tamper_tests_rejected": "8/8",
+    "tamper_tests_rejected": "10/10",
     "deterministic_output": true
   },
   "sources": [

@@ -21,7 +21,7 @@ Verifies:
      (kx, ky0, l): strict stratification destabilization at kz = 12.5,
      certified H_2D brackets for N in {0, 8, 15, inf}, and the certified
      Pr^-1 sign flip at (kx, ky0) = (3, 0), kz = 200/9, N = 50.
-  7. Eight genuine tamper-rejection tests invoking the real verifier logic.
+  7. Ten genuine tamper-rejection tests invoking the real verifier logic.
 
 All "<=" upper bounds are strictly rounded UP (ceiling) and all ">=" lower
 bounds are strictly rounded DOWN (floor) from flint.arb balls or Fraction.
@@ -682,7 +682,41 @@ def certify_stable_block(A, kf, nu, kappa, N, kz, kx, ky0, M=10, c=Fraction(1, 2
     raise ValueError(f"stability certification failed for kx={kx} ky0={ky0} kz={kz}: {last_err}")
 
 
-def certify_eig_enclosure(A, kf, nu, kappa, N, kz, kx, ky0, M=12, rho=Fraction(1, 10 ** 6), vort_only=False, mu_override=None):
+def verify_complement_m3(lq_a, q2_u, q2_th, nPu, nPt, nLu, nLt, wu_a, wt_a, N_a, omit_buoyancy_cross=False):
+    """Certify the 3x3 complement Lyapunov lower-bound matrix M3 for P_c = diag(P22, w_u I_u, w_theta I_theta).
+
+    On the tail V_M^perp, the skew-symmetric buoyancy coupling +-N*Omega_{0,m} contributes the off-diagonal
+    block (w_u - w_theta)*N*Omega_{0,m} to -(A_c^T P_c + P_c A_c). A single exact tail weight w_u = w_theta = w
+    eliminates this block identically; unequal weights require including -|w_u - w_theta|*|N| (since
+    0 < Omega_{0,m} < 1) and are rejected if that cross-term is omitted.
+    """
+    require(bool(wu_a > 0 and wt_a > 0), f"tail weights must be positive: {wu_a}, {wt_a}")
+    same_weight = wu_a.is_exact() and wt_a.is_exact() and bool(wu_a == wt_a)
+    if same_weight:
+        cross_buoy = arb(0)
+    else:
+        if omit_buoyancy_cross and not bool(N_a == 0):
+            raise ValueError("M3 certificate with unequal tail weights w_u != w_theta omits tail buoyancy cross-term")
+        cross_buoy = abs(wu_a - wt_a) * abs(N_a)
+    cu = nPu + wu_a * nLu
+    ct = nPt + wt_a * nLt
+    if bool(cross_buoy == 0):
+        schur_rhs = cu * cu / (wu_a * q2_u) + ct * ct / (wt_a * q2_th)
+        require(bool(lq_a > schur_rhs), "complement Schur failed")
+    M3f = np.array([[float(lq_a.mid()), -float(cu.mid()), -float(ct.mid())],
+                    [-float(cu.mid()), float((wu_a * q2_u).mid()), -float(cross_buoy.mid())],
+                    [-float(ct.mid()), -float(cross_buoy.mid()), float((wt_a * q2_th).mid())]])
+    eps_c = float(np.min(np.linalg.eigvalsh(M3f))) * 0.9
+    require(eps_c > 0, f"M3 not SPD (eps_c={eps_c})")
+    eps_ca = to_arb(Fraction.from_float(eps_c))
+    M3 = arb_mat([[lq_a - eps_ca, -cu, -ct],
+                  [-cu, wu_a * q2_u - eps_ca, -cross_buoy],
+                  [-ct, -cross_buoy, wt_a * q2_th - eps_ca]])
+    require(arb_is_spd(M3), "M3 not SPD")
+    return eps_ca
+
+
+def certify_eig_enclosure(A, kf, nu, kappa, N, kz, kx, ky0, M=12, rho=Fraction(1, 10 ** 6), vort_only=False, mu_override=None, tail_weight_mode="equal"):
     """Infinite-dimensional operator-Rouche eigenvalue enclosure for real isolated dominant eigenvalue."""
     L11 = build_L11_arb(A, kf, nu, kappa, N, kz, kx, ky0, M, vort_only=vort_only)
     d = L11.nrows()
@@ -734,7 +768,7 @@ def certify_eig_enclosure(A, kf, nu, kappa, N, kz, kx, ky0, M=12, rho=Fraction(1
     require(lq_cand > 0, f"Q22 not SPD: {lq_cand}")
     lq_a = arb(lq_cand)
     require(arb_is_spd(Q22 - (lq_a + 2 * t_err * p22_ub) * arb_eye(d - 1)), "Q22 shift not SPD")
-    A_a, kf_a, nu_a, kap_a, kz_a, kx_a = map(to_arb, (A, kf, nu, kappa, kz, kx))
+    A_a, kf_a, nu_a, kap_a, kz_a, kx_a, N_a = map(to_arb, (A, kf, nu, kappa, kz, kx, N))
     ky_min = min(abs(ky0 + (M + 1) * kf), abs(ky0 - (M + 1) * kf))
     k2_tail = kx_a * kx_a + arb(ky_min * ky_min) + kz_a * kz_a
     b_sym = abs(A_a) * kf_a / 2
@@ -760,6 +794,7 @@ def certify_eig_enclosure(A, kf, nu, kappa, N, kz, kx, ky0, M=12, rho=Fraction(1
         eps_c = float(np.min(np.linalg.eigvalsh(M2f))) * 0.9
         M2 = arb_mat([[lq_a - arb(eps_c), -2 * nPu], [-2 * nPu, wu * q2_u - arb(eps_c)]])
         require(arb_is_spd(M2), "M2 not SPD")
+        eps_ca = arb(eps_c)
         pc_ub = p22_ub.max(wu)
     else:
         b_th = abs(A_a) * abs(kx_a) / 2
@@ -785,19 +820,25 @@ def certify_eig_enclosure(A, kf, nu, kappa, N, kz, kx, ky0, M=12, rho=Fraction(1
         nLu = arb_2norm_ub(Q_bu) * b_u
         nPt = (arb_2norm_ub(P22 * Q_bt.transpose()) + tiny) * b_th
         nLt = arb_2norm_ub(Q_bt) * b_th
-        require(bool(lq_a > 4 * nPu * nLu / q2_u + 4 * nPt * nLt / q2_th), "complement Schur failed")
-        wu = nPu / nLu
-        wt = nPt / nLt
-        M3f = np.array([[float(lq_a), -2 * float(nPu), -2 * float(nPt)],
-                        [-2 * float(nPu), float(wu * q2_u), 0.0],
-                        [-2 * float(nPt), 0.0, float(wt * q2_th)]])
-        eps_c = float(np.min(np.linalg.eigvalsh(M3f))) * 0.9
-        M3 = arb_mat([[lq_a - arb(eps_c), -2 * nPu, -2 * nPt],
-                      [-2 * nPu, wu * q2_u - arb(eps_c), arb(0)],
-                      [-2 * nPt, arb(0), wt * q2_th - arb(eps_c)]])
-        require(arb_is_spd(M3), "M3 not SPD")
-        pc_ub = p22_ub.max(wu).max(wt)
-    res_Lc = 2 * pc_ub / arb(eps_c)
+        require(bool(nLu > 0 and nLt > 0), "tail boundary coupling norm must be positive")
+        if tail_weight_mode == "equal":
+            # Single exact tail weight w_u = w_theta = w eliminates (w_u - w_theta)*N*Omega_{0,m} identically
+            w_eq_a = ((nPu / nLu) * (nPt / nLt)).sqrt()
+            w_f = float(w_eq_a.mid())
+            require(w_f > 0, "equal tail weight must be positive")
+            w_a = to_arb(Fraction.from_float(w_f))
+            wu_a, wt_a = w_a, w_a
+            omit_cross = False
+        elif tail_weight_mode in ("split_omit_cross", "split_with_cross"):
+            wu_a = to_arb(Fraction.from_float(float((nPu / nLu).mid())))
+            wt_a = to_arb(Fraction.from_float(float((nPt / nLt).mid())))
+            omit_cross = (tail_weight_mode == "split_omit_cross")
+        else:
+            raise ValueError(f"unknown tail_weight_mode: {tail_weight_mode}")
+        eps_ca = verify_complement_m3(lq_a, q2_u, q2_th, nPu, nPt, nLu, nLt, wu_a, wt_a, N_a,
+                                      omit_buoyancy_cross=omit_cross)
+        pc_ub = p22_ub.max(wu_a).max(wt_a)
+    res_Lc = 2 * pc_ub / eps_ca
     vb_ub = arb_fro_norm(v_b)
     u_tail = (vb_ub + (ez / (1 - ez)) * arb_2norm_ub(Z_b)) * b_u
     w_tail = vb_ub * b_u
@@ -905,7 +946,7 @@ def check_theorem4_certificates():
 
 
 def run_tamper_tests(traj_obj, spec_obj):
-    """Eight genuine tamper-rejection tests calling the real verifier functions."""
+    """Ten genuine tamper-rejection tests calling the real verifier functions."""
     tests = []
 
     def expect_reject(name, fn):
@@ -958,6 +999,18 @@ def run_tamper_tests(traj_obj, spec_obj):
         s_copy["raw_manifest"]["total_results_bytes"] += 1
         audit_manifest(s_copy)
     expect_reject("T8_manifest_byte_sum_off_by_1", t8)
+
+    # T9: Regression — unequal tail weights w_u != w_theta omitting (w_u - w_theta)*N*Omega_{0,m} in M3 (N=50, Pr=50, M=22)
+    expect_reject("T9_m3_unequal_weights_omitted_cross",
+                  lambda: certify_eig_enclosure(Fraction(1, 2), 6, Fraction(1, 500), Fraction(1, 25000),
+                                                Fraction(50), Fraction(200, 9), 3, 0, M=22,
+                                                rho=Fraction(1, 10 ** 6), tail_weight_mode="split_omit_cross"))
+
+    # T10: Regression — unequal tail weights w_u != w_theta with rigorous -|w_u - w_theta|*N cross-term fail SPD (N=50, Pr=100, M=32)
+    expect_reject("T10_m3_unequal_weights_with_cross_M32",
+                  lambda: certify_eig_enclosure(Fraction(1, 2), 6, Fraction(1, 500), Fraction(1, 50000),
+                                                Fraction(50), Fraction(200, 9), 3, 0, M=32,
+                                                rho=Fraction(1, 10 ** 6), tail_weight_mode="split_with_cross"))
 
     return tests
 

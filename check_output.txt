@@ -21,9 +21,9 @@ PC-002728 verification suite (flint arb dps=50)
        kz=19.194892: g0=+0.00000001, a0=-2.81262, b0=-11.96579, Pr_*=-4.2543, max_rel_err(N=1000)=8.07e-05
        kz=200/9: g0=-0.25076655, a0=+1.02372, b0=-20.83129, Pr_*=+20.3486, max_rel_err(N=1000)=1.30e-04
 [PASS] Theorem 4 destabilization at kz=12.5: N=0 stable (144 blocks, kx<=24, energy beyond)
-       N=8   kz=12.5 (3,0): gamma in [0.333298, 0.333301], rouche <= 0.001746
+       N=8   kz=12.5 (3,0): gamma in [0.333298, 0.333301], rouche <= 0.001748
        N=15  kz=12.5 (3,0): gamma in [0.397164, 0.397167], rouche <= 0.001223
-       N=50  kz=12.5 (3,0): gamma in [0.421885, 0.421888], rouche <= 0.001036
+       N=50  kz=12.5 (3,0): gamma in [0.421885, 0.421888], rouche <= 0.001037
        N=inf kz=12.5 (3,0): gamma in [0.424386, 0.424389], rouche <= 0.000765
 [PASS] Theorem 4 certified H_2D brackets (all kx in Z, ky0=0..5, all l >= 1 at khi):
        N=0  : klo=107/20 [0.012556,0.012577] | khi=109/20 (l=1:156,l=2:150,l=3:126,l=4:96,l=5:12) -> H_2D in [1.15287, 1.17443]
@@ -31,10 +31,10 @@ PC-002728 verification suite (flint arb dps=50)
        N=15 : klo=92/5 [0.002280,0.002301] | khi=37/2 (l=1:120) -> H_2D in [0.33963, 0.34148]
        N=inf: klo=383/20 [0.003432,0.003453] | khi=77/4 (l=1:114) -> H_2D in [0.32639, 0.32811]
 [PASS] Theorem 4 certified Pr^-1 sign flip at (3,0), kz=200/9:
-       N=50_Pr=1  : gamma in [-0.258636, -0.258633], rouche <= 0.001138
+       N=50_Pr=1  : gamma in [-0.258636, -0.258633], rouche <= 0.001139
        N=inf      : gamma in [-0.250768, -0.250765], rouche <= 0.000787
-       N=50_Pr=50 : gamma in [-0.250534, -0.250531], rouche <= 0.001480
-       N=50_Pr=100: gamma in [-0.250451, -0.250448], rouche <= 0.003767
+       N=50_Pr=50 : gamma in [-0.250534, -0.250531], rouche <= 0.001752
+       N=50_Pr=100: gamma in [-0.250451, -0.250448], rouche <= 0.005532
 [PASS] Tamper T1_stable_at_unstable_kz5p35: REJECTED
 [PASS] Tamper T2_rouche_wrong_center: REJECTED
 [PASS] Tamper T3_lyapunov_non_spd_P1: REJECTED
@@ -43,4 +43,6 @@ PC-002728 verification suite (flint arb dps=50)
 [PASS] Tamper T6_theorem3_b0_tampered: REJECTED
 [PASS] Tamper T7_trajectories_fake_decay: REJECTED
 [PASS] Tamper T8_manifest_byte_sum_off_by_1: REJECTED
-ALL CHECKS PASSED (8/8 tamper tests rejected)
+[PASS] Tamper T9_m3_unequal_weights_omitted_cross: REJECTED
+[PASS] Tamper T10_m3_unequal_weights_with_cross_M32: REJECTED
+ALL CHECKS PASSED (10/10 tamper tests rejected)

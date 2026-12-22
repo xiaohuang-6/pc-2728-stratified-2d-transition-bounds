@@ -225,7 +225,11 @@ Fix the steady monochromatic planar Kolmogorov flow $\mathbf{U}(x,y) = (A\sin(k_
 **Certification lemmas (verified in 50-digit `flint.arb` ball arithmetic):**
 1. *Stability lemma (infinite-dimensional weighted Lyapunov).* Split $\ell^2 = V_M \oplus V_M^\perp$, $V_M = \{|m| \le M\}$. Given $P_1 = P_1^T \succ 0$ on $V_M$ and $w > 0$, let $P = \mathrm{diag}(P_1, w I)$. If $Q_1 := -(L_{11}^T P_1 + P_1 L_{11} + 2c P_1) \succeq \lambda_q I$ ($\lambda_q > 0$, verified via certified Cholesky residual $\|I - L_{\mathrm{inv}} L_{\mathrm{ap}}\|_F < 1$ and $\|L_{\mathrm{inv}} H L_{\mathrm{inv}}^T - I\|_F < 1$), tail damping $q_2 := 2\min(\nu k_{\mathrm{tail}}^2 - b_{\mathrm{sym}} - c, \kappa k_{\mathrm{tail}}^2 - c) > 0$, and either $q_2\lambda_q > 4\|P_1 L_{12}\|_2 b_u$ (optimal $w$) or $q_2\lambda_q > (\|(P_1 - I)_{\mathrm{bdry}}\|_2 b_u + b_{\mathrm{sym}})^2$ ($w = 1$, using exact skew-adjoint cancellation $L_{12}^{\mathrm{adv}} + (L_{21}^{\mathrm{adv}})^T = 0$), then $\mathcal{L}^T P + P\mathcal{L} \preceq -2c P$ on all of $\ell^2$, proving $\sup\mathrm{Re}\,\sigma(\mathcal{L}) \le -c < 0$.
    In particular, for $\min(\nu,\kappa)(k_x^2 + k_z^2) > b_{\mathrm{sym}} + c$, the trivial choice $P = I$ certifies stability across all $k_x > \sqrt{(b_{\mathrm{sym}} + c)/\min(\nu,\kappa) - k_z^2}$ automatically.
-2. *Eigenvalue-enclosure lemma (orthogonal Schur + operator Rouché).* On $V_M$, compute a nearly orthogonal real Schur matrix $Z$ isolating the rightmost simple real eigenvalue at index $0$, verify $\|Z^T Z - I\|_F = \varepsilon_z < 10^{-2}$, and write $T = Z^{-1} L_{11} Z = \begin{pmatrix} \lambda_0 & u^T \\ w & T_{22} \end{pmatrix}$ accounting rigorously for the similarity error $t_{\mathrm{err}} = \frac{\varepsilon_z}{1-\varepsilon_z}\|Z^T L_{11} Z\|_2$. Certify the full infinite-dimensional complement $\mathcal{L}_c$ on $\mathbb{R}^{d-1} \oplus V_M^\perp$ against the vertical line $\mathrm{Re}\,z = \mu - \rho$ via a weighted Lyapunov matrix $P_c = \mathrm{diag}(P_{22}, w_u I_u, w_\theta I_\theta)$ (separating $q_{2,u}, q_{2,\theta}$ and $b_u, b_\theta$ to handle high $\mathrm{Pr}$!), yielding a certified uniform resolvent bound $\|(zI - \mathcal{L}_c)^{-1}\|_2 \le R_c$ for all $\mathrm{Re}\,z \ge \mu - \rho$. If $|\lambda_0 - \mu| + t_{\mathrm{err}} < \rho$ and the Schur-complement Rouché ratio
+2. *Eigenvalue-enclosure lemma (orthogonal Schur + operator Rouché).* On $V_M$, compute a nearly orthogonal real Schur matrix $Z$ isolating the rightmost simple real eigenvalue at index $0$, verify $\|Z^T Z - I\|_F = \varepsilon_z < 10^{-2}$, and write $T = Z^{-1} L_{11} Z = \begin{pmatrix} \lambda_0 & u^T \\ w & T_{22} \end{pmatrix}$ accounting rigorously for the similarity error $t_{\mathrm{err}} = \frac{\varepsilon_z}{1-\varepsilon_z}\|Z^T L_{11} Z\|_2$. Certify the full infinite-dimensional complement $\mathcal{L}_c$ on $\mathbb{R}^{d-1} \oplus V_M^\perp$ against the vertical line $\mathrm{Re}\,z = \mu - \rho$ via a weighted Lyapunov matrix $P_c = \mathrm{diag}(P_{22}, w I_u, w I_\theta)$ using a **single** exact positive scalar tail weight $w_u = w_\theta = w > 0$ (chosen as the exact binary-rational scalar $w = w_{\mathrm{eq}} := \sqrt{(n_{P,u}/n_{L,u})(n_{P,\theta}/n_{L,\theta})}$) while still separating the tail dissipation rates $(q_{2,u}, q_{2,\theta})$ and boundary coupling norms $(b_u, b_\theta)$ to handle high $\mathrm{Pr}$. Because the tail buoyancy operator couples $c_2$ and $\theta$ with skew-symmetric entries $\pm N\Omega_{0,m}$ ($0 < \Omega_{0,m} < 1$), $Q_c := -((\mathcal{L}_c - (\mu-\rho)I)^T P_c + P_c(\mathcal{L}_c - (\mu-\rho)I))$ carries the off-diagonal tail block $(w_u - w_\theta) N\Omega_{0,m}$; setting $w_u = w_\theta = w$ cancels this block **identically** (whereas unequal weights $w_u \ne w_\theta$ require including $-|w_u - w_\theta|\,|N|$ in $M_3$ and fail SPD at $M = 22$ and $M = 32$). Consequently, the lower-bound matrix
+   $$M_3(w) = \begin{pmatrix} \lambda_q & -(n_{P,u} + w n_{L,u}) & -(n_{P,\theta} + w n_{L,\theta}) \\ -(n_{P,u} + w n_{L,u}) & w q_{2,u} & 0 \\ -(n_{P,\theta} + w n_{L,\theta}) & 0 & w q_{2,\theta} \end{pmatrix}$$
+   satisfies the exact Schur condition
+   $$\lambda_q > \frac{(n_{P,u} + w n_{L,u})^2}{w q_{2,u}} + \frac{(n_{P,\theta} + w n_{L,\theta})^2}{w q_{2,\theta}},$$
+   and verifying $M_3(w) - \varepsilon_c I \succ 0$ ($\varepsilon_c > 0$) in 50-digit `flint.arb` yields $Q_c \succeq \varepsilon_c I$ and the certified uniform resolvent bound $\|(zI - \mathcal{L}_c)^{-1}\|_2 \le R_c = 2\max(\|P_{22}\|_2, w)/\varepsilon_c$ for all $\mathrm{Re}\,z \ge \mu - \rho$. (In the `vort_only` $N = \infty$ case there is no buoyancy subspace and $P_c = \mathrm{diag}(P_{22}, w_u I_u)$ reduces to the $2\times 2$ matrix $M_2$.) If $|\lambda_0 - \mu| + t_{\mathrm{err}} < \rho$ and the Schur-complement Rouché ratio
    $$\frac{\|u_{\mathrm{full}}\|_2\, R_c\, \|w_{\mathrm{full}}\|_2}{\rho - |\lambda_0 - \mu| - t_{\mathrm{err}}} < 1,$$
    then by analytic Rouché homotopy of the Riesz projection on $|z - \mu| = \rho$, the infinite-dimensional operator $\mathcal{L}$ possesses a unique eigenvalue in the disk $|z - \mu| < \rho$; by real symmetry, this eigenvalue is strictly real and lies in $[\mu - \rho, \mu + \rho]$.
 
@@ -237,9 +241,9 @@ Fix the steady monochromatic planar Kolmogorov flow $\mathbf{U}(x,y) = (A\sin(k_
 
 | $N$ | Certified $\gamma \in [\gamma_-, \gamma_+]$ | Rouché ratio upper bound |
 |---:|---|---:|
-| $8$ | $[+0.333298,\; +0.333301]$ | $\le 0.001746$ |
+| $8$ | $[+0.333298,\; +0.333301]$ | $\le 0.001748$ |
 | $15$ | $[+0.397164,\; +0.397167]$ | $\le 0.001223$ |
-| $50$ | $[+0.421885,\; +0.421888]$ | $\le 0.001036$ |
+| $50$ | $[+0.421885,\; +0.421888]$ | $\le 0.001037$ |
 | $\infty$ (2D tangent) | $[+0.424386,\; +0.424389]$ | $\le 0.000765$ |
 
 *(b) **Certified $H_{2D}$ brackets at $\mathrm{Pr} = 1$ (all $k_x \in \mathbb{Z}$, $k_{y0} \in \{0,\dots,5\}$, and all vertical harmonics $l \ge 1$ at $k_{z,\mathrm{hi}}$).***
@@ -257,10 +261,10 @@ Fix the steady monochromatic planar Kolmogorov flow $\mathbf{U}(x,y) = (A\sin(k_
 
 | Case | $M$ | Certified $\gamma \in [\gamma_-, \gamma_+]$ | Rouché ratio upper bound |
 |---|---:|---|---:|
-| $N = 50$, $\mathrm{Pr} = 1$ | $12$ | $[-0.258636,\; -0.258633]$ | $\le 0.001138$ |
+| $N = 50$, $\mathrm{Pr} = 1$ | $12$ | $[-0.258636,\; -0.258633]$ | $\le 0.001139$ |
 | $N = \infty$ (2D tangent) | $12$ | $[-0.250768,\; -0.250765]$ | $\le 0.000787$ |
-| $N = 50$, $\mathrm{Pr} = 50$ | $22$ | $[-0.250534,\; -0.250531]$ | $\le 0.001480$ |
-| $N = 50$, $\mathrm{Pr} = 100$ | $32$ | $[-0.250451,\; -0.250448]$ | $\le 0.003767$ |
+| $N = 50$, $\mathrm{Pr} = 50$ | $22$ | $[-0.250534,\; -0.250531]$ | $\le 0.001752$ |
+| $N = 50$, $\mathrm{Pr} = 100$ | $32$ | $[-0.250451,\; -0.250448]$ | $\le 0.005532$ |
 
 The strictly separated intervals certify $\gamma(50, 1) < \gamma(\infty) < \gamma(50, 50) < \gamma(50, 100)$, directly confirming the Theorem 3 sign flip across $\mathrm{Pr}_* \approx 20.35$.
 

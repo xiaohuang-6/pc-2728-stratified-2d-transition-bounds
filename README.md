@@ -19,7 +19,7 @@ This self-contained package presents a **partial result** for **PC-002728** (`op
 - `README.md` — this overview and reproduction guide.
 - `log.md` — chronological research log (including dead ends and bugs caught).
 - `candidate.json` — structured partial-result metadata.
-- `verify.py` — standalone verification suite (`flint.arb` `dps=50`, `Fraction`, dataset audit, and 8 genuine tamper-rejection tests).
+- `verify.py` — standalone verification suite (`flint.arb` `dps=50`, `Fraction`, dataset audit, and 10 genuine tamper-rejection tests).
 - `verify.sh` — deterministic POSIX shell runner.
 - `check_output.txt` — exact stdout of `sh verify.sh`.
 - `data/trajectories_all512.json.gz` (`1039644` bytes, SHA-256 `4ad9abf099eabffac5207ffd7d99b76e63fbb4579a2167be7f6a29a2407987cf`) — all 512 runs × 28 time samples × 14 nonzero scalar observables.
@@ -35,7 +35,7 @@ Requires Python 3 with `python-flint`, `numpy`, and `scipy`. From this directory
 sh verify.sh
 ```
 
-`sh verify.sh` completes in roughly 46 seconds, verifies both deterministic gzip shards, re-audits all 512 runs and 14,336 samples, checks Theorems 1–3, recomputes and certifies all infinite-dimensional `flint.arb` Lyapunov and Rouché certificates in Theorem 4, rejects 8/8 tamper tests, and reproduces `check_output.txt` byte-for-byte.
+`sh verify.sh` completes in roughly 52 seconds, verifies both deterministic gzip shards, re-audits all 512 runs and 14,336 samples, checks Theorems 1–3, recomputes and certifies all infinite-dimensional `flint.arb` Lyapunov and Rouché certificates in Theorem 4, rejects 10/10 tamper tests, and reproduces `check_output.txt` byte-for-byte.
 
 ## Reproduction and provenance
 
